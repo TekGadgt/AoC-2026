@@ -1,0 +1,38 @@
+# Advent of Code 2026 in Laravel for Rust
+
+A command-line Laravel for Rust application for solving Advent of Code 2026. There is no HTTP or frontend side: everything runs through console commands, and puzzle inputs and known answers live in a SQLite database at `storage/app/database.sqlite`.
+
+## Project Layout
+
+- `src/solutions/` — One module per day (`day01.rs`, ...), each exposing `pub fn part_one(input: &str) -> impl Display` and `pub fn part_two(input: &str) -> impl Display`. Register a day in the `days!` list in `src/solutions/mod.rs` (e.g. `days! { 1 => day01, 2 => day02 }`).
+- `src/console/` — Console commands: `puzzle:fetch` (`fetch.rs`) and `solve` (`solve.rs`).
+- `src/models/puzzle.rs` — The `Puzzle` model: a day's input plus its confirmed `part_one`/`part_two` answers.
+- `src/config/` — The SQLite connection (`database.rs`) and the `AdventOfCode` section (`AOC_SESSION`, `AOC_USER_AGENT`) in `services.rs`.
+- `database/migrations/` — Schema migrations.
+- `tests/` — `puzzles.rs` covers the commands; add a `dayNN.rs` per day testing `part_one`/`part_two` against the puzzle's worked example.
+
+## Commands
+
+- Migrate the database: `laravel migrate`
+- Store an input: `laravel puzzle:fetch 1` (downloads using `AOC_SESSION`), or `laravel puzzle:fetch 1 --file path/to/input.txt`; `--force` replaces a stored input
+- Solve a day: `laravel solve 1`; `laravel solve 1 --save` records the answers as correct so later runs report whether they still match
+- Run tests: `cargo test` (filter by name, e.g. `cargo test day01`); tests use an in-memory SQLite database
+- Lint Rust: `cargo clippy --all-targets`
+- Format Rust: `cargo fmt`
+
+## Conventions
+
+- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
+- Keep each day's solution a pure function of its input string; database and network access belong in console commands.
+- Never commit puzzle inputs or paste them into tests: Advent of Code asks that inputs not be redistributed. Tests use the examples from the puzzle text.
+- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection. Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working on these areas:
+
+- `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, and Rust style.
+- `database-and-models` — Models, typed queries, forward-only migrations, schema builder, and factories.
+- `testing-laravel-rust-apps` — Writing tests, database setup, and faking subsystems.
+- `queues-and-workflows` — Queued jobs, events, listeners, and scheduled tasks.
+- `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
