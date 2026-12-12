@@ -7,6 +7,7 @@ use app::models::Puzzle;
 fn app_with_session() -> Application {
     app::testing::configure()
         .with_env("AOC_SESSION", "secret-cookie")
+        .with_env("AOC_USER_AGENT", "aoc-tests by tests@example.com")
         .create()
 }
 
@@ -33,7 +34,10 @@ async fn fetch_downloads_the_input_with_the_session_cookie(app: Application) -> 
 
     app.command("puzzle:fetch 4").await.assert_successful();
 
-    http.assert_sent(|request| request.has_header("cookie", "session=secret-cookie"));
+    http.assert_sent(|request| {
+        request.has_header("cookie", "session=secret-cookie")
+            && request.has_header("user-agent", "aoc-tests by tests@example.com")
+    });
     assert_eq!(
         Puzzle::first_where(Puzzle::day.eq(4)).await?.unwrap().input,
         "downloaded\n"
