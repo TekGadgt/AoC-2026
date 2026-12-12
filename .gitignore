@@ -10,3 +10,10 @@
 
 # macOS
 .DS_Store
+
+# Node and Vite
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
