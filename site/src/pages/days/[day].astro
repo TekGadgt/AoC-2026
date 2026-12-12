@@ -1,0 +1,135 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import Answer from '../../components/Answer.astro';
+import Layout from '../../layouts/Layout.astro';
+import { type Day, YEAR, days, stars, url } from '../../data';
+
+export const getStaticPaths = (() =>
+    days.map((day, index) => ({
+        params: { day: String(day.day) },
+        props: { day, previous: days[index - 1]?.day ?? null, next: days[index + 1]?.day ?? null },
+    }))) satisfies GetStaticPaths;
+
+interface Props {
+    day: Day;
+    previous: number | null;
+    next: number | null;
+}
+
+const { day, previous, next } = Astro.props;
+const [firstStar, secondStar] = stars(day);
+const freeStar = day.partsSolved === 1;
+const solver = `day${String(day.day).padStart(2, '0')}.rs`;
+---
+
+<Layout title={`Day ${day.day}: ${day.title}`}>
+    <nav
+        id="day-nav"
+        class="mb-6 flex justify-between text-sm text-frost [&_a]:hover:text-gold"
+        data-previous={previous ? url(`/days/${previous}/`) : undefined}
+        data-next={next ? url(`/days/${next}/`) : undefined}
+    >
+        {previous ? <a href={url(`/days/${previous}/`)}>← Day {previous}</a> : <span />}
+        <a href={url('/')}>All days</a>
+        {next ? <a href={url(`/days/${next}/`)}>Day {next} →</a> : <span />}
+    </nav>
+
+    <h1 class="font-serif text-5xl"><span class="text-holly">Day {day.day}:</span> {day.title}</h1>
+    <a
+        href={`https://adventofcode.com/${YEAR}/day/${day.day}`}
+        target="_blank"
+        rel="noreferrer"
+        class="mt-2 inline-block text-sm text-gold underline-offset-4 hover:underline"
+    >
+        Read the puzzle on adventofcode.com ↗
+    </a>
+
+    <button
+        type="button"
+        id="spoiler-toggle"
+        aria-pressed="false"
+        class="group mt-6 flex items-center gap-3 text-sm text-frost hover:text-snow"
+    >
+        <span
+            class="relative h-6 w-11 rounded-full border border-pine-700 bg-pine-900 transition group-aria-pressed:border-gold/60 group-aria-pressed:bg-holly"
+        >
+            <span
+                class="absolute top-0.5 left-0.5 size-4.5 rounded-full bg-snow transition-all group-aria-pressed:left-5.5"
+            ></span>
+        </span>
+        <span class="group-aria-pressed:hidden">Spoilers hidden</span>
+        <span class="hidden group-aria-pressed:inline">Spoilers shown</span>
+        <kbd class="rounded border border-pine-700 px-1.5 font-mono text-xs">S</kbd>
+    </button>
+
+    <section class="mt-4 grid gap-4 sm:grid-cols-2">
+        <Answer label="Part 1" value={day.partOne} earned={firstStar} />
+        <Answer
+            label="Part 2"
+            value={freeStar ? null : day.partTwo}
+            earned={secondStar}
+            note={freeStar ? 'no puzzle, the star comes with part 1' : undefined}
+        />
+    </section>
+    <p class="mt-2 text-sm text-frost">
+        Solver:
+        <a href={`https://github.com/TekGadgt/AoC-2026/blob/main/src/solutions/${solver}`} class="text-gold hover:underline">
+            <code>src/solutions/{solver}</code>
+        </a>
+        {
+            day.inputStats && (
+                <span>
+                    · Puzzle input: {day.inputStats.lines.toLocaleString('en-US')} lines,{' '}
+                    {day.inputStats.characters.toLocaleString('en-US')} characters (not published)
+                </span>
+            )
+        }
+    </p>
+
+    {
+        day.lessonHtml ? (
+            <article class="lesson mt-10" set:html={day.lessonHtml} />
+        ) : (
+            <p class="mt-10 text-frost">No lesson written for this day yet.</p>
+        )
+    }
+</Layout>
+
+<script>
+    const toggle = document.getElementById('spoiler-toggle')!;
+    const nav = document.getElementById('day-nav')!;
+
+    function setRevealed(revealed: boolean) {
+        document.body.classList.toggle('spoilers-shown', revealed);
+        toggle.setAttribute('aria-pressed', String(revealed));
+        document.querySelectorAll('[data-spoiler]').forEach((spoiler) => {
+            spoiler.setAttribute('aria-hidden', String(!revealed));
+        });
+    }
+
+    function isEditable(target: EventTarget | null): boolean {
+        return target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'));
+    }
+
+    const toggleSpoilers = () => setRevealed(!document.body.classList.contains('spoilers-shown'));
+
+    toggle.addEventListener('click', toggleSpoilers);
+
+    window.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isEditable(event.target)) {
+            return;
+        }
+
+        if (event.key === 's') {
+            toggleSpoilers();
+            return;
+        }
+
+        const href = event.key === 'ArrowLeft' ? nav.dataset.previous : event.key === 'ArrowRight' ? nav.dataset.next : undefined;
+        if (href) {
+            event.preventDefault();
+            window.location.href = href;
+        }
+    });
+</script>
