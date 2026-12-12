@@ -7,3 +7,6 @@
 
 # Puzzle inputs (Advent of Code asks that they not be shared)
 /dataset_text_files
+
+# macOS
+.DS_Store

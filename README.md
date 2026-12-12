@@ -18,6 +18,7 @@ To download inputs, set `AOC_SESSION` in `.env` to the `session` cookie from a l
 laravel puzzle:fetch 1          # store day 1's input (or pass --file input.txt)
 laravel solve 1                 # print both parts' answers
 laravel solve 1 --save          # record them as correct for later runs
+laravel puzzle:answers          # list every saved answer
 cargo test                      # run the tests
 ```
 

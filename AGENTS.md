@@ -5,7 +5,7 @@ A command-line Laravel for Rust application for solving Advent of Code 2026. The
 ## Project Layout
 
 - `src/solutions/` — One module per day (`day01.rs`, ...), each exposing `pub fn part_one(input: &str) -> impl Display` and `pub fn part_two(input: &str) -> impl Display`. Register a day in the `days!` list in `src/solutions/mod.rs` (e.g. `days! { 1 => day01, 2 => day02 }`).
-- `src/console/` — Console commands: `puzzle:fetch` (`fetch.rs`) and `solve` (`solve.rs`).
+- `src/console/` — Console commands: `puzzle:fetch` (`fetch.rs`), `solve` (`solve.rs`), and `puzzle:answers` (`answers.rs`).
 - `src/models/puzzle.rs` — The `Puzzle` model: a day's input plus its confirmed `part_one`/`part_two` answers.
 - `src/config/` — The SQLite connection (`database.rs`) and the `AdventOfCode` section (`AOC_SESSION`, `AOC_USER_AGENT`) in `services.rs`.
 - `database/migrations/` — Schema migrations.
@@ -16,6 +16,7 @@ A command-line Laravel for Rust application for solving Advent of Code 2026. The
 - Migrate the database: `laravel migrate`
 - Store an input: `laravel puzzle:fetch 1` (downloads using `AOC_SESSION`), or `laravel puzzle:fetch 1 --file path/to/input.txt`; `--force` replaces a stored input
 - Solve a day: `laravel solve 1`; `laravel solve 1 --save` records the answers as correct so later runs report whether they still match
+- List saved answers: `laravel puzzle:answers` (reads the database; runs no solvers)
 - Run tests: `cargo test` (filter by name, e.g. `cargo test day01`); tests use an in-memory SQLite database
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
