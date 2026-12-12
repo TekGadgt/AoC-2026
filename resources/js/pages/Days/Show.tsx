@@ -31,10 +31,16 @@ export default function Show(props: Props) {
 
     return (
         <Layout title={`Day ${props.day}: ${props.title}`}>
-            <nav className="mb-6 flex justify-between text-sm text-frost [&_a]:hover:text-gold">
+            <nav className="mb-6 grid grid-cols-[1fr_auto_1fr] text-sm text-frost [&_a]:hover:text-gold">
                 {props.previous ? <Link href={`/days/${props.previous}`}>← Day {props.previous}</Link> : <span />}
                 <Link href="/">All days</Link>
-                {props.next ? <Link href={`/days/${props.next}`}>Day {props.next} →</Link> : <span />}
+                {props.next ? (
+                    <Link href={`/days/${props.next}`} className="justify-self-end">
+                        Day {props.next} →
+                    </Link>
+                ) : (
+                    <span />
+                )}
             </nav>
 
             <h1 className="font-serif text-5xl">

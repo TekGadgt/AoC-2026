@@ -26,13 +26,13 @@ const solver = `day${String(day.day).padStart(2, '0')}.rs`;
 <Layout title={`Day ${day.day}: ${day.title}`}>
     <nav
         id="day-nav"
-        class="mb-6 flex justify-between text-sm text-frost [&_a]:hover:text-gold"
+        class="mb-6 grid grid-cols-[1fr_auto_1fr] text-sm text-frost [&_a]:hover:text-gold"
         data-previous={previous ? url(`/days/${previous}/`) : undefined}
         data-next={next ? url(`/days/${next}/`) : undefined}
     >
         {previous ? <a href={url(`/days/${previous}/`)}>← Day {previous}</a> : <span />}
         <a href={url('/')}>All days</a>
-        {next ? <a href={url(`/days/${next}/`)}>Day {next} →</a> : <span />}
+        {next ? <a href={url(`/days/${next}/`)} class="justify-self-end">Day {next} →</a> : <span />}
     </nav>
     <p class="-mt-4 mb-6 text-center text-xs text-frost/60 sm:hidden">Swipe left or right to change day</p>
 
