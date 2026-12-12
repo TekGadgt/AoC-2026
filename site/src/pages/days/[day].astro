@@ -34,6 +34,7 @@ const solver = `day${String(day.day).padStart(2, '0')}.rs`;
         <a href={url('/')}>All days</a>
         {next ? <a href={url(`/days/${next}/`)}>Day {next} →</a> : <span />}
     </nav>
+    <p class="-mt-4 mb-6 text-center text-xs text-frost/60 sm:hidden">Swipe left or right to change day</p>
 
     <h1 class="font-serif text-5xl"><span class="text-holly">Day {day.day}:</span> {day.title}</h1>
     <a
@@ -60,7 +61,7 @@ const solver = `day${String(day.day).padStart(2, '0')}.rs`;
         </span>
         <span class="group-aria-pressed:hidden">Spoilers hidden</span>
         <span class="hidden group-aria-pressed:inline">Spoilers shown</span>
-        <kbd class="rounded border border-pine-700 px-1.5 font-mono text-xs">S</kbd>
+        <kbd class="hidden rounded border border-pine-700 px-1.5 font-mono text-xs sm:inline">S</kbd>
     </button>
 
     <section class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -132,4 +133,62 @@ const solver = `day${String(day.day).padStart(2, '0')}.rs`;
             window.location.href = href;
         }
     });
+
+    const SWIPE_DISTANCE = 70;
+    const SWIPE_TIME = 600;
+    // Browsers use swipes from the screen edge for back and forward, so leave those alone.
+    const EDGE = 24;
+
+    let swipeStart: { x: number; y: number; time: number } | null = null;
+
+    function scrollsSideways(target: EventTarget | null): boolean {
+        for (let element = target instanceof Element ? target : null; element; element = element.parentElement) {
+            const overflow = getComputedStyle(element).overflowX;
+            if ((overflow === 'auto' || overflow === 'scroll') && element.scrollWidth > element.clientWidth) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    window.addEventListener(
+        'touchstart',
+        (event) => {
+            const touch = event.touches[0];
+            const atEdge = touch.clientX < EDGE || touch.clientX > window.innerWidth - EDGE;
+            swipeStart =
+                event.touches.length === 1 && !atEdge && !scrollsSideways(event.target)
+                    ? { x: touch.clientX, y: touch.clientY, time: event.timeStamp }
+                    : null;
+        },
+        { passive: true },
+    );
+
+    window.addEventListener('touchcancel', () => (swipeStart = null));
+
+    window.addEventListener(
+        'touchend',
+        (event) => {
+            if (!swipeStart) {
+                return;
+            }
+
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - swipeStart.x;
+            const dy = touch.clientY - swipeStart.y;
+            const quick = event.timeStamp - swipeStart.time < SWIPE_TIME;
+            const selecting = !(document.getSelection()?.isCollapsed ?? true);
+            swipeStart = null;
+
+            if (!quick || selecting || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * 2) {
+                return;
+            }
+
+            const href = dx < 0 ? nav.dataset.next : nav.dataset.previous;
+            if (href) {
+                window.location.href = href;
+            }
+        },
+        { passive: true },
+    );
 </script>
