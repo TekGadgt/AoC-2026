@@ -11,7 +11,8 @@ A Laravel for Rust application for solving Advent of Code 2026. Puzzles are solv
 - `src/site.rs` — `Day`, everything the site shows about a day except its input; shared by the handlers and `site:export`.
 - `src/routes/web.rs`, `src/http/handlers/days.rs` — The site: `/` lists days, `/days/{day}` renders one day (404 outside the registered range).
 - `src/course.rs`, `resources/lessons/dayNN.md` — Per-day course lessons, Markdown rendered with pulldown-cmark; the first `# ` line is the title. Bump `course::DAYS` when adding a day.
-- `resources/js/` — React pages (`pages/Days/Index.tsx`, `pages/Days/Show.tsx`) and components.
+- `resources/js/` — React pages (`pages/Days/Index.tsx`, `pages/Days/Show.tsx`) and components for the local site.
+- `site/` — The public static site: a separate Astro project that reads `export/days.json` and builds into `docs/` for GitHub Pages. It has its own `package.json`; root frontend tooling ignores `site/` and `docs/`.
 - `database/migrations/` — Schema migrations.
 - `tests/` — `puzzles.rs` covers the commands, `site.rs` the web pages; add a `dayNN.rs` per day testing `part_one`/`part_two` against the puzzle's worked example.
 
@@ -22,6 +23,7 @@ A Laravel for Rust application for solving Advent of Code 2026. Puzzles are solv
 - Solve a day: `laravel solve 1`; `laravel solve 1 --save` records the answers as correct so later runs report whether they still match
 - List saved answers: `laravel puzzle:answers` (reads the database; runs no solvers)
 - Export the site's data: `laravel site:export` writes `export/days.json` (answers, lesson HTML, input stats; never inputs) for a static build; `--output` changes the path
+- Build the static site: `cd site && npm run build` (runs `astro check`, writes `docs/`); commit `export/days.json` and `docs/` together
 - Run tests: `cargo test` (filter by name, e.g. `cargo test day01`); tests use an in-memory SQLite database
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`

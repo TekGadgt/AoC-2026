@@ -63,3 +63,26 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    static-site:
+        name: Static site
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: site/package-lock.json
+
+            - name: Install dependencies
+              working-directory: site
+              run: npm ci
+
+            - name: Check and build
+              working-directory: site
+              run: npm run build
+
+            - name: Check docs/ is up to date
+              run: git diff --exit-code -- docs || (echo "Rebuild the site with 'cd site && npm run build' and commit docs/." && exit 1)

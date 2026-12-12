@@ -92,6 +92,9 @@
     .lesson pre {
         @apply my-4 overflow-x-auto rounded-lg border border-pine-700 bg-pine-950 p-4 text-sm text-snow;
     }
+    .lesson a {
+        @apply text-gold underline-offset-4 hover:underline;
+    }
     .lesson pre code {
         @apply bg-transparent p-0 text-snow;
     }

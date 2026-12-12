@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import { SITE_NAME, YEAR, url } from '../data';
+
+interface Props {
+    title?: string;
+}
+
+const { title } = Astro.props;
+const bulbColors = ['text-holly', 'text-gold', 'text-emerald-400', 'text-sky-300'];
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="dark" />
+        <link rel="icon" href={url('/favicon.ico')} />
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i"
+        />
+        <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+    </head>
+    <body class="antialiased">
+        <div class="snowfall far" aria-hidden="true"></div>
+        <div class="snowfall" aria-hidden="true"></div>
+        <div class="relative min-h-screen">
+            <header class="border-b border-pine-700/60 bg-pine-900/70 backdrop-blur">
+                <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
+                    <a href={url('/')} class="font-serif text-3xl">
+                        <span class="text-holly">❄</span> AoC <span class="text-gold">{YEAR}</span> Explorations
+                    </a>
+                    <nav class="flex items-center gap-4 text-sm text-frost">
+                        <a href={url('/about/')} class="hover:text-gold">About</a>
+                        <a href="https://github.com/TekGadgt/AoC-2026" class="hover:text-gold">GitHub</a>
+                    </nav>
+                </div>
+                <div class="flex justify-between overflow-hidden px-2 pb-1" aria-hidden="true">
+                    {
+                        Array.from({ length: 32 }, (_, i) => (
+                            <span
+                                class:list={['bulb', bulbColors[i % bulbColors.length]]}
+                                style={{ animationDelay: `${(i * 0.37) % 2.4}s`, marginTop: `${i % 2 ? 6 : 2}px` }}
+                            />
+                        ))
+                    }
+                </div>
+            </header>
+            <main class="mx-auto max-w-4xl px-4 py-8">
+                <slot />
+            </main>
+            <footer class="pb-10 text-center text-sm text-frost/70">
+                Solved with code, one door at a time. Puzzles by
+                <a href={`https://adventofcode.com/${YEAR}`} class="text-gold hover:underline">Advent of Code</a>.
+            </footer>
+        </div>
+    </body>
+</html>

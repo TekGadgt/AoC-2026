@@ -1,0 +1,36 @@
+---
+import Door from '../components/Door.astro';
+import Layout from '../layouts/Layout.astro';
+import { days, stars } from '../data';
+
+const earned = days.flatMap(stars).filter(Boolean).length;
+
+// Uneven door sizes, like a real advent calendar; on four columns these tile into a 4×4 block.
+const spans: Record<number, string> = {
+    1: 'md:col-span-2',
+    5: 'md:row-span-2',
+    9: 'md:col-span-2',
+    12: 'md:col-span-2',
+};
+---
+
+<Layout>
+    <section class="mb-8">
+        <h1 class="font-serif text-5xl">My solutions and lessons</h1>
+        <p class="mt-3 text-frost">
+            Every answer here came from running my Rust solvers. Each day has a lesson on the algorithm it needed and
+            the Rust it teaches.
+        </p>
+        <p class="mt-3 font-mono text-gold">★ {earned} of {days.length * 2} stars collected</p>
+    </section>
+
+    <ol class="grid auto-rows-[11rem] grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        {
+            days.map((day) => (
+                <li class={spans[day.day]}>
+                    <Door day={day} />
+                </li>
+            ))
+        }
+    </ol>
+</Layout>

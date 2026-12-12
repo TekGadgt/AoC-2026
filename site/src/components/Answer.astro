@@ -1,0 +1,33 @@
+---
+interface Props {
+    label: string;
+    value: string | null;
+    earned: boolean;
+    note?: string;
+}
+
+const { label, value, earned, note } = Astro.props;
+---
+
+<div class:list={['rounded-lg border bg-pine-900/80 px-4 py-3', earned ? 'border-gold/50' : 'border-pine-700']}>
+    <div class="flex items-center justify-between text-xs tracking-wide text-frost uppercase">
+        {label}
+        <span class={earned ? 'text-gold' : 'text-pine-700'}>★</span>
+    </div>
+    <div class="mt-1 font-mono text-lg break-all">
+        {
+            value === null ? (
+                <span class="text-frost/60">{note ?? 'not saved'}</span>
+            ) : (
+                <>
+                    <span data-spoiler aria-hidden="true">
+                        {value}
+                    </span>
+                    <span class="sr-only" data-spoiler-label>
+                        spoiler hidden
+                    </span>
+                </>
+            )
+        }
+    </div>
+</div>

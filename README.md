@@ -1,6 +1,6 @@
 # Advent of Code 2026
 
-Solutions to [Advent of Code 2026](https://adventofcode.com/2026), written as a [Laravel for Rust](https://laravel.com/rust) console application.
+Solutions to [Advent of Code 2026](https://adventofcode.com/2026), written as a [Laravel for Rust](https://laravel.com/rust) application, with a lesson per day on the algorithm and the Rust behind it. Browse them at [tekgadgt.github.io/AoC-2026](https://tekgadgt.github.io/AoC-2026/).
 
 ## Setup
 
@@ -36,9 +36,18 @@ npm run dev                     # Rust server + Vite with hot reload
 npm run build && laravel serve  # built assets
 ```
 
-### Static export
+### Static site (GitHub Pages)
 
-`laravel site:export` writes `export/days.json`: each day's title, saved answers, lesson HTML and input size, but never the input itself. It's safe to commit, and it's what a static build (for example on GitHub Pages) reads instead of the database. Re-run it after `laravel solve N --save` or a lesson edit.
+The public version is an Astro site in `site/` that builds from a JSON export instead of the database, into `docs/`:
+
+```shell
+laravel site:export                   # write export/days.json from the database
+cd site && npm ci && npm run build    # build the static site into docs/
+```
+
+`export/days.json` holds each day's title, saved answers, lesson HTML and input size, but never the input itself. Commit it and `docs/` together; CI fails if `docs/` doesn't match a fresh build. Re-run both steps after `laravel solve N --save` or a lesson edit. `cd site && npm run dev` serves it locally with hot reload.
+
+GitHub Pages serves it from **Settings → Pages → Deploy from a branch**, branch `main`, folder `/docs`, at https://tekgadgt.github.io/AoC-2026/. `site/astro.config.mjs` sets that URL's `/AoC-2026` base path; change `site` and `base` there if the repository or domain changes.
 
 ## Keeping inputs private
 
