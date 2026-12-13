@@ -23,7 +23,7 @@ const freeStar = day.partsSolved === 1;
 const solver = `day${String(day.day).padStart(2, '0')}.rs`;
 ---
 
-<Layout title={`Day ${day.day}: ${day.title}`}>
+<Layout title={`Day ${day.day}: ${day.title}`} day={day.day}>
     <nav
         id="day-nav"
         class="mb-6 grid grid-cols-[1fr_auto_1fr] text-sm text-frost [&_a]:hover:text-gold"

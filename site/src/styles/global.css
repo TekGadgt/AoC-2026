@@ -142,3 +142,82 @@ body:not(.spoilers-shown) [data-spoiler] {
 body.spoilers-shown [data-spoiler-label] {
     display: none;
 }
+
+/* Page-to-page slides between days, using the browser's cross-document view transitions. */
+@view-transition {
+    navigation: auto;
+}
+
+.site-header {
+    view-transition-name: site-header;
+}
+.snowfall {
+    view-transition-name: snow;
+}
+.snowfall.far {
+    view-transition-name: snow-far;
+}
+.page {
+    view-transition-name: page;
+}
+
+/* Only the page content moves: the header, snow and background swap instantly so nothing flickers. */
+::view-transition-old(root),
+::view-transition-old(site-header),
+::view-transition-old(snow),
+::view-transition-old(snow-far) {
+    display: none;
+}
+::view-transition-new(root),
+::view-transition-new(site-header),
+::view-transition-new(snow),
+::view-transition-new(snow-far) {
+    animation: none;
+}
+
+::view-transition-group(page) {
+    animation-duration: 220ms;
+}
+:active-view-transition-type(forward)::view-transition-old(page) {
+    animation: 220ms ease-in both slide-out-left;
+}
+:active-view-transition-type(forward)::view-transition-new(page) {
+    animation: 220ms ease-out both slide-in-right;
+}
+:active-view-transition-type(backward)::view-transition-old(page) {
+    animation: 220ms ease-in both slide-out-right;
+}
+:active-view-transition-type(backward)::view-transition-new(page) {
+    animation: 220ms ease-out both slide-in-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+@keyframes slide-out-left {
+    to {
+        opacity: 0;
+        transform: translateX(-48px);
+    }
+}
+@keyframes slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(48px);
+    }
+}
+@keyframes slide-out-right {
+    to {
+        opacity: 0;
+        transform: translateX(48px);
+    }
+}
+@keyframes slide-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-48px);
+    }
+}

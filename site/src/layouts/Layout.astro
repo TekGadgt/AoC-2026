@@ -4,13 +4,14 @@ import { SITE_NAME, YEAR, url } from '../data';
 
 interface Props {
     title?: string;
+    day?: number;
 }
 
-const { title } = Astro.props;
+const { title, day } = Astro.props;
 const bulbColors = ['text-holly', 'text-gold', 'text-emerald-400', 'text-sky-300'];
 ---
 
-<html lang="en">
+<html lang="en" data-day={day}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,12 +23,28 @@ const bulbColors = ['text-holly', 'text-gold', 'text-emerald-400', 'text-sky-300
             href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i"
         />
         <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+        <!--
+            Tags each page-to-page view transition as forward or backward so the CSS can slide the right way.
+            Inline and in <head> because pagereveal fires before the first frame, before module scripts run.
+        -->
+        <script is:inline>
+            window.addEventListener('pageswap', () => {
+                sessionStorage.setItem('aoc-from-day', document.documentElement.dataset.day ?? '');
+            });
+            window.addEventListener('pagereveal', (event) => {
+                const from = Number(sessionStorage.getItem('aoc-from-day'));
+                const to = Number(document.documentElement.dataset.day);
+                if (event.viewTransition && from && to && from !== to) {
+                    event.viewTransition.types.add(to > from ? 'forward' : 'backward');
+                }
+            });
+        </script>
     </head>
     <body class="antialiased">
         <div class="snowfall far" aria-hidden="true"></div>
         <div class="snowfall" aria-hidden="true"></div>
         <div class="relative min-h-screen">
-            <header class="border-b border-pine-700/60 bg-pine-900/70 backdrop-blur">
+            <header class="site-header border-b border-pine-700/60 bg-pine-900/70 backdrop-blur">
                 <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
                     <a href={url('/')} class="font-serif text-3xl">
                         <span class="text-holly">❄</span> AoC <span class="text-gold">{YEAR}</span> Explorations
@@ -48,7 +65,7 @@ const bulbColors = ['text-holly', 'text-gold', 'text-emerald-400', 'text-sky-300
                     }
                 </div>
             </header>
-            <main class="mx-auto max-w-4xl px-4 py-8">
+            <main class="page mx-auto max-w-4xl px-4 py-8">
                 <slot />
             </main>
             <footer class="pb-10 text-center text-sm text-frost/70">
